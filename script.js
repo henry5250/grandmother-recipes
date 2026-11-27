@@ -1,5 +1,7 @@
 let allRecipes = [];
 let currentCategory = 'All';
+let pdfMap = {};
+fetch('pdf_map.json').then(r => r.json()).then(m => { pdfMap = m; }).catch(() => {});
 
 fetch('recipes.json')
     .then(res => {
@@ -90,7 +92,7 @@ function openRecipe(title) {
             <ol>${recipe.directions.map(d => `<li>${d}</li>`).join('')}</ol>
         </div>
         ${notesHtml}
-        <a href="${recipe.pdfLink}" target="_blank" class="pdf-btn">View the Original Scanned Recipe</a>
+        <a href="${pdfHref(recipe)}" target="_blank" class="pdf-btn">View the Original Scanned Recipe</a>
     `;
     
     document.getElementById('recipeModal').style.display = "block";
@@ -103,3 +105,8 @@ function closeModal() {
 }
 
 window.onclick = e => { if(e.target.id == 'recipeModal') closeModal(); }
+
+function pdfHref(recipe) {
+    const path = pdfMap[String(recipe.id)] || recipe.pdfLink;
+    return path.split('/').map(encodeURIComponent).join('/');
+}
